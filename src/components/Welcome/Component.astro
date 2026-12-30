@@ -1,0 +1,46 @@
+---
+import { TEXTS } from "../../i18n";
+import Page from "../../layouts/Page.astro";
+import Language from "../Language/Component.astro";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<Page title={TEXTS[Astro.locals.lang].title}>
+  <main data-component="welcome">
+    <h1>{title}</h1>
+    <slot />
+    <Language />
+  </main>
+</Page>
+
+<style is:global>
+  [data-component="welcome"] {
+    display: grid;
+    align-content: center;
+    gap: 20px;
+    min-height: 100dvh;
+    width: min(480px, 100%);
+    margin-inline: auto;
+    padding: 32px var(--gutter);
+
+    & > p {
+      color: var(--soft);
+      font-size: 17px;
+    }
+
+    & > form {
+      display: grid;
+      justify-items: start;
+      gap: 16px;
+
+      & > .text-field {
+        width: 100%;
+      }
+    }
+  }
+</style>

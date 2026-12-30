@@ -1,0 +1,81 @@
+---
+import { TEXTS } from "../../i18n";
+import Icon from "../Icon/Component.astro";
+
+const { close, share: t } = TEXTS[Astro.locals.lang];
+---
+
+<dialog data-component="share-dialog" aria-labelledby="share-title">
+  <header>
+    <h2 id="share-title">{t.title}</h2>
+    <button class="icon-button close">
+      <Icon name="close" />
+      <span class="sr-only">{close}</span>
+    </button>
+  </header>
+  <p>{t.lead}</p>
+  <div class="inactive" hidden>
+    <button class="button --primary start">{t.start}</button>
+  </div>
+  <div class="active" hidden>
+    <img class="code" alt={t.code} width="320" height="320" />
+    <label class="text-field">
+      {t.link}
+      <input class="link" readonly />
+    </label>
+    <button class="button --primary copy">{t.copy}</button>
+    <p class="end"></p>
+    <button class="button stop">{t.stop}</button>
+  </div>
+  <p class="message" role="status"></p>
+</dialog>
+
+<style is:global>
+  [data-component="share-dialog"] {
+    width: min(440px, 100vw - 32px);
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    padding: 20px 28px 28px;
+
+    & > header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-right: -12px;
+
+      & > h2 {
+        font-size: 30px;
+      }
+    }
+
+    & > p {
+      color: var(--soft);
+    }
+
+    & > .inactive {
+      margin-top: 20px;
+    }
+
+    & > .active {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+
+      & > .code {
+        justify-self: center;
+        width: min(320px, 100%);
+        height: auto;
+        border-radius: 12px;
+      }
+
+      & > .end {
+        margin-top: 10px;
+      }
+    }
+
+    & > .message:not(:empty) {
+      margin-top: 14px;
+      color: var(--lamp);
+    }
+  }
+</style>

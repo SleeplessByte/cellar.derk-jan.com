@@ -1,0 +1,9 @@
+allowBuilds:
+  esbuild: true
+  sharp: true
+patchedDependencies:
+  # Windows only lets administrators create symbolic links, which the Netlify
+  # adapter does at the end of every build.
+  "@astrojs/internal-helpers@0.14.1": patches/@astrojs__internal-helpers@0.14.1.patch
+  # Otherwise the local database is gone after a restart of the dev server.
+  "@netlify/vite-plugin@3.2.0": patches/@netlify__vite-plugin@3.2.0.patch

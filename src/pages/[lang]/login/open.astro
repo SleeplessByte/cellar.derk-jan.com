@@ -1,0 +1,36 @@
+---
+import Welcome from "../../../components/Welcome/Component.astro";
+import { TEXTS } from "../../../i18n";
+import { openLoginLink } from "../../../server/login";
+import { startSession } from "../../../server/visitors";
+
+const { lang } = Astro.locals;
+const t = TEXTS[lang].welcome;
+const isPost = Astro.request.method === "POST";
+if (isPost) {
+  const form = await Astro.request.formData();
+  const session = await openLoginLink(String(form.get("token")));
+  if (session) {
+    startSession(Astro.cookies, session.token, session.expires);
+    return Astro.redirect(`/${lang}`, 303);
+  }
+}
+const token = Astro.url.searchParams.get("token");
+---
+
+{isPost || !token ? (
+  <Welcome title={t.oldLink}>
+    <p>{t.oldLinkLead}</p>
+    <p>
+      <a href={`/${lang}/login`}>{t.newLink}</a>
+    </p>
+  </Welcome>
+) : (
+  <Welcome title={t.back}>
+    {/* Mail scanners open links, but do not press buttons. */}
+    <form method="post" action={`/${lang}/login/open`}>
+      <input type="hidden" name="token" value={token} />
+      <button class="button --primary">{t.logIn}</button>
+    </form>
+  </Welcome>
+)}

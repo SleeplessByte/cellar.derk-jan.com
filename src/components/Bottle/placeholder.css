@@ -1,0 +1,68 @@
+/* Stands where the 3D bottle will appear. The parent gets --drawn when it is there. */
+.bottle-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(var(--shade), var(--shade-deep));
+  mask: var(--outline) center / auto 100% no-repeat;
+
+  /* The bottom of the bottle, seen by the 3D camera. */
+  transform-origin: 50% 95.2%;
+
+  &.--half {
+    transform: scale(0.8);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 38%,
+      color-mix(in srgb, var(--lamp) 35%, transparent) 50%,
+      transparent 62%
+    );
+    transform: translateX(-75%);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: bottle-shine 1.8s ease-in-out infinite;
+    }
+  }
+
+  & + canvas {
+    opacity: 0;
+  }
+
+  .--drawn > & {
+    visibility: hidden;
+    opacity: 0;
+
+    &::after {
+      animation: none;
+    }
+
+    & + canvas {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        opacity 0.45s,
+        visibility 0.45s;
+
+      & + canvas {
+        transition: opacity 0.35s;
+      }
+    }
+  }
+}
+
+@keyframes bottle-shine {
+  75%,
+  100% {
+    transform: translateX(75%);
+  }
+}

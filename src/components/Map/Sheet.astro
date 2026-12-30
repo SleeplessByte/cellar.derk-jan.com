@@ -1,0 +1,117 @@
+---
+import type { WineRecord } from "../Cellar/types";
+import { TEXTS } from "../../i18n";
+import Placeholder from "../Bottle/Placeholder.astro";
+import { fullName } from "../Cellar/text";
+import type { Region, Sheet } from "./types";
+
+const SHORE_LINES = [
+  [46, 0.07],
+  [34, 0.09],
+  [23, 0.12],
+  [13, 0.17],
+  [5, 0.3],
+];
+
+interface Props {
+  translate: (text: string) => string;
+  name: string;
+  sheet: Sheet;
+  regions: Record<string, Region>;
+  wines: WineRecord[];
+}
+
+const { name, sheet, regions, wines, translate } = Astro.props;
+const { width, height, peaks = [], names = [], compass } = sheet;
+const { from } = TEXTS[Astro.locals.lang].map;
+const land = `#land-${name}`;
+const markers = Object.entries(regions)
+  .filter(([, region]) => region.map === name)
+  .sort(([, a], [, b]) => a.y - b.y)
+  .map(([key, region]) => ({
+    ...region,
+    bottles: wines.filter((wine) => wine.mapRegion === key),
+  }));
+---
+
+<div class="chart">
+  <svg
+    class="drawing"
+    viewBox={`0 0 ${width} ${height}`}
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+  >
+    <defs>
+      <path id={`land-${name}`} d={sheet.land}></path>
+      <radialGradient id={`water-${name}`} class="water">
+        <stop></stop>
+        <stop offset="1"></stop>
+      </radialGradient>
+    </defs>
+    <rect width={width} height={height} fill={`url(#water-${name})`}></rect>
+    {SHORE_LINES.map(([size, opacity]) => (
+      <use href={land} class="sea" stroke-width={size} opacity={opacity} />
+    ))}
+    <use href={land} class="land"></use>
+    <path class="ours" d={sheet.ours}></path>
+    <path class="lakes" d={sheet.lakes}></path>
+    <path class="rivers" d={sheet.rivers}></path>
+    <path class="borders" d={sheet.borders}></path>
+    <use href={land} class="coast"></use>
+    {peaks.map(([x, y], index) => (
+      <g class="peak" transform={`translate(${x} ${y}) scale(${index % 3 ? 1 : 1.25})`}>
+        <path d="M-13 8L-2-11 12 8z" />
+        <path d="M-2-11L12 8H1L-3 0z" />
+        <path d="M-13 8L-2-11 12 8M-7 8l3-5M14 8L19-1 26 8" />
+      </g>
+    ))}
+    {names.map(({ text, x, y, sea }) => (
+      <text class:list={["place-name", { "--sea": sea }]} x={x} y={y}>
+        {translate(text)}
+      </text>
+    ))}
+    {compass && (
+      <g class="compass" transform={`translate(${compass[0]} ${compass[1]})`}>
+        <circle r="46" />
+        <circle r="40" />
+        {[0, 90, 180, 270].map((turn) => (
+          <>
+            <path class="light" transform={`rotate(${turn})`} d="M0-62L9-9 0 0z" />
+            <path class="dark" transform={`rotate(${turn})`} d="M0-62L-9-9 0 0z" />
+            <path
+              class="side"
+              transform={`rotate(${turn + 45})`}
+              d="M0-38L6-6 0 0-6-6z"
+            />
+          </>
+        ))}
+        <text y="-70">N</text>
+      </g>
+    )}
+  </svg>
+  <div class="markers">
+    {markers.map(({ x, y, shift: [dx, dy], bottles, ...region }) => (
+      <div class="marker" style={`left: ${x}%; top: ${y}%`}>
+        <svg class="line" aria-hidden="true">
+          <line x2={`${dx}em`} y2={`${dy}em`} />
+          <circle r="4" />
+        </svg>
+        <div class="place" style={`left: ${dx}em; top: ${dy}em`}>
+          <div class="bottles">
+            {bottles.map((wine) => (
+              <button class="map-bottle" data-wine={wine.id} title={fullName(wine)}>
+                <Placeholder {wine} />
+                <canvas aria-hidden="true" />
+                <span class="sr-only">
+                  {fullName(wine)}, {wine.producer}, {from} {translate(wine.region)}
+                </span>
+                <b class="count" hidden />
+              </button>
+            ))}
+          </div>
+          <span class="region">{translate(region.name)}</span>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>

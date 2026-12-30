@@ -1,0 +1,45 @@
+---
+import Welcome from "../../../components/Welcome/Component.astro";
+import { TEXTS } from "../../../i18n";
+import { isShareActive, joinShare, NAME_LENGTH } from "../../../server/shares";
+import { startSession } from "../../../server/visitors";
+
+const { lang, visitor } = Astro.locals;
+// This also keeps the owner from becoming a guest of their own link.
+if (visitor) {
+  return Astro.redirect(`/${lang}`);
+}
+
+const t = TEXTS[lang].welcome;
+const token = Astro.params.token!;
+let isOpen = await isShareActive(token);
+if (isOpen && Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const name = String(form.get("name")).trim().slice(0, NAME_LENGTH);
+  if (name) {
+    const session = await joinShare(token, name);
+    if (session) {
+      startSession(Astro.cookies, session.token, session.expires);
+      return Astro.redirect(`/${lang}`, 303);
+    }
+    isOpen = false;
+  }
+}
+---
+
+{isOpen ? (
+  <Welcome title={t.title}>
+    <p>{t.join}</p>
+    <form method="post">
+      <label class="text-field">
+        {t.name}
+        <input name="name" maxlength={NAME_LENGTH} autocomplete="given-name" required />
+      </label>
+      <button class="button --primary">{t.comeIn}</button>
+    </form>
+  </Welcome>
+) : (
+  <Welcome title={t.shareEnded}>
+    <p>{t.shareEndedLead}</p>
+  </Welcome>
+)}

@@ -1,0 +1,41 @@
+diff --git a/dist/main.js b/dist/main.js
+index 79b1b2c8d996ba2ad896d70e2b26419e56ef9d76..7b3139eca84d60b8ba9674ec01ef6be328b01ee4 100644
+--- a/dist/main.js
++++ b/dist/main.js
+@@ -278,6 +278,7 @@ function createSkewProtectionPlugin() {
+ }
+ 
+ // src/main.ts
++var running;
+ function netlify(options = {}) {
+   if (process2.env.NETLIFY_DEV) {
+     return [];
+@@ -288,6 +289,15 @@ function netlify(options = {}) {
+       if (!viteDevServer.httpServer) {
+         return;
+       }
++      // Patched: on a restart, Vite creates the new server before it closes the old one.
++      // Stopping the old instance later would take the address of the new database out of
++      // the environment, and until then two databases would use the same files.
++      if (running) {
++        const previous = running;
++        running = void 0;
++        delete process2.env.__VITE_PLUGIN_NETLIFY_LOADED__;
++        await previous.stop();
++      }
+       const logger = createLoggerFromViteLogger(viteDevServer.config.logger);
+       warnOnDuplicatePlugin(logger);
+       const {
+@@ -318,7 +328,12 @@ function netlify(options = {}) {
+         projectRoot: viteDevServer.config.root
+       });
+       await netlifyDev.start();
++      running = netlifyDev;
+       viteDevServer.httpServer.once("close", () => {
++        if (running !== netlifyDev) {
++          return;
++        }
++        running = void 0;
+         delete process2.env.__VITE_PLUGIN_NETLIFY_LOADED__;
+         netlifyDev.stop();
+       });

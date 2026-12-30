@@ -1,0 +1,40 @@
+# build output
+dist/
+
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+*.log
+
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
+.DS_Store
+
+# Local Netlify folder
+.netlify
+
+# Python
+__pycache__/
+.ruff_cache/
+
+# No AI stuff in the repo
+/.agents
+/.claude
+/.codex
+/AGENTS.md
+/CLAUDE.md
+
+# No source data in the repo
+*.xlsx
+*.webp
+*.jpg
+*.jpeg
+/photos/
+/labels/

@@ -1,0 +1,43 @@
+---
+import type { Path } from "three";
+import "./placeholder.css";
+import { drawProfile, SHAPES } from "./shapes";
+
+/**
+ * Trace the outline of a bottle as an image, seen as the 3D camera sees it.
+ *
+ * @param shape one of the shapes
+ * @returns the address of the image
+ */
+function traceOutline(shape: (typeof SHAPES)[keyof typeof SHAPES]) {
+  const steps: number[][] = [];
+  const recorder = {
+    moveTo: (...step: number[]) => steps.push(step),
+    lineTo: (...step: number[]) => steps.push(step),
+    bezierCurveTo: (...step: number[]) => steps.push(step),
+  };
+  drawProfile(recorder as unknown as Path, shape);
+  const half = (side: 1 | -1) =>
+    steps
+      .map((step, index) => {
+        const command = index ? (step.length > 2 ? "C" : "L") : "M";
+        const numbers = step.map((value, axis) =>
+          (axis % 2 ? -value : value * side).toFixed(2),
+        );
+        return `${command}${numbers.join(" ")}`;
+      })
+      .join("");
+  // A real bottle hides the hollow in its bottom.
+  const foot = (shape.radius * 0.8).toFixed(2);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -34.27 10 36"><path d="${half(1)}Z${half(-1)}Z"/><path d="M-${foot} 0H${foot}V-1H-${foot}Z"/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+const css = Object.entries(SHAPES)
+  .map(
+    ([name, shape]) => `.bottle-placeholder.--${name}{--outline:${traceOutline(shape)}}`,
+  )
+  .join("");
+---
+
+<style is:inline set:html={css}></style>

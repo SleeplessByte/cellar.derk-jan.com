@@ -1,0 +1,32 @@
+---
+import type { Lang } from "../../i18n";
+
+const OTHER: Record<Lang, { lang: Lang; name: string }> = {
+  en: { lang: "nl", name: "Nederlands" },
+  nl: { lang: "en", name: "English" },
+};
+
+const { lang, name } = OTHER[Astro.locals.lang];
+const { pathname, search } = Astro.url;
+const [, , ...path] = pathname.split("/");
+const href = `/${[lang, ...path].join("/")}${search}`;
+---
+
+<a data-component="language" href={href} hreflang={lang} lang={lang}>
+  {name}
+</a>
+
+<style is:global>
+  [data-component="language"] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    justify-self: start;
+    font-size: 14px;
+    color: var(--soft);
+
+    &:hover {
+      color: var(--ink);
+    }
+  }
+</style>

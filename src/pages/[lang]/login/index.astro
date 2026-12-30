@@ -1,0 +1,42 @@
+---
+import Welcome from "../../../components/Welcome/Component.astro";
+import { TEXTS } from "../../../i18n";
+import { sendLoginLink } from "../../../server/login";
+import { publicOrigin } from "../../../server/origin";
+
+const { lang, netlify, visitor } = Astro.locals;
+if (visitor) {
+  return Astro.redirect(`/${lang}`);
+}
+
+const t = TEXTS[lang].welcome;
+const isSent = Astro.request.method === "POST";
+if (isSent) {
+  const form = await Astro.request.formData();
+  const sending = sendLoginLink(
+    String(form.get("email")),
+    publicOrigin(Astro),
+    lang,
+  ).catch((error: unknown) => console.error("The login mail failed", error));
+  // Waiting for the mail would show, by the time it takes, which address is right.
+  netlify.context.waitUntil(sending);
+}
+const hasEnded = Astro.url.searchParams.has("ended");
+---
+
+{isSent ? (
+  <Welcome title={t.sent}>
+    <p>{t.sentLead}</p>
+  </Welcome>
+) : (
+  <Welcome title={hasEnded ? t.ended : t.title}>
+    <p>{hasEnded ? t.endedGuest : t.guest}</p>
+    <form method="post" action={`/${lang}/login`}>
+      <label class="text-field">
+        {t.email}
+        <input name="email" type="email" autocomplete="email" required />
+      </label>
+      <button class="button --primary">{t.send}</button>
+    </form>
+  </Welcome>
+)}

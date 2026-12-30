@@ -1,0 +1,17 @@
+---
+import CellarMap from "../../components/Map/Component.astro";
+import { readMap, readTranslator, readWines } from "../../server/wines";
+
+export const partial = true;
+
+const [map, wines, translate] = await Promise.all([
+  readMap(),
+  readWines(),
+  readTranslator(Astro.locals.lang),
+]);
+if (!map) {
+  return new Response(null, { status: 404 });
+}
+---
+
+<CellarMap map={map} wines={wines} translate={translate} />

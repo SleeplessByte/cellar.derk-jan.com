@@ -1,0 +1,198 @@
+---
+import PlaceholderStyle from "../../components/Bottle/PlaceholderStyle.astro";
+import { describeWine, today } from "../../components/Cellar/describe";
+import {
+  ARCHIVE_SHELF,
+  countOf,
+  DUE_SHELF,
+  headingOf,
+  shelfOf,
+  totalBottles,
+  TYPES,
+  winesOf,
+} from "../../components/Cellar/views";
+import Header from "../../components/Header/Component.astro";
+import "../../components/Map/map.css";
+import ShareDialog from "../../components/ShareDialog/Component.astro";
+import Shelf from "../../components/Shelf/Component.astro";
+import Toast from "../../components/Toast/Component.astro";
+import WineDialog from "../../components/WineDialog/Component.astro";
+import Language from "../../components/Language/Component.astro";
+import { TEXTS } from "../../i18n";
+import Page from "../../layouts/Page.astro";
+import { readState } from "../../server/state";
+import { readTranslator, readWines } from "../../server/wines";
+
+const { lang } = Astro.locals;
+const visitor = Astro.locals.visitor!;
+const [records, state, translate] = await Promise.all([
+  readWines(),
+  readState(visitor),
+  readTranslator(lang),
+]);
+const day = today();
+const wines = records.map((record) => describeWine(record, day, { lang, translate }));
+const onShelves = winesOf("cellar", wines, state);
+const heading = headingOf("cellar", onShelves, state, lang);
+const groups = [...new Set(wines.map((wine) => wine.group))].sort();
+const shelves = [DUE_SHELF, ...groups, ARCHIVE_SHELF];
+const ordered = [...onShelves, ...wines.filter((wine) => !onShelves.includes(wine))];
+const winesOn = (name: string) =>
+  ordered.filter((wine) => shelfOf("cellar", state, wine) === name);
+const firstLabels = winesOn(DUE_SHELF).map(
+  ({ labels }) => `/labels/${labels.front.image}`,
+);
+const t = TEXTS[lang];
+// Inside a script, "<" could end the script early.
+const data = JSON.stringify({ wines, state }).replaceAll("<", "\\u003c");
+const isOwner = visitor.role === "owner";
+---
+
+<Page title={t.title}>
+  {firstLabels.map((href) => (
+    <link rel="preload" as="image" href={href} />
+  ))}
+  <PlaceholderStyle />
+  <div data-component="cellar" data-owner={isOwner ? "" : undefined}>
+    <Header
+      visitor={visitor}
+      bottles={totalBottles(state, wines)}
+      finished={winesOf("archive", wines, state).length}
+    />
+    <main>
+      <div class="wrap intro">
+        <h1 class="heading">{heading.title}</h1>
+        <p class="lead">{heading.lead}</p>
+        <div class="filters" role="group" aria-labelledby="filters-label">
+          <span id="filters-label" class="sr-only">
+            {t.filters.label}
+          </span>
+          {TYPES.map((type) => (
+            <button data-type={type} aria-pressed={type === "All"}>
+              {["Red", "White", "Rosé"].includes(type) && (
+                <i class:list={["wine-dot", `--${type.toLowerCase()}`]} />
+              )}
+              <span class="name">{t.filters.types[type]}</span>
+              <span class="count">{countOf("cellar", type, onShelves, state)}</span>
+            </button>
+          ))}
+          <span class="found" role="status"></span>
+        </div>
+      </div>
+      <p class="wrap no-match" hidden>
+        {t.filters.noMatch}
+      </p>
+      {shelves.map((name) => (
+        <Shelf name={name} title={translate(name)} wines={winesOn(name)} state={state} />
+      ))}
+      <section data-component="cellar-map" aria-labelledby="map-label" hidden>
+        <h2 id="map-label" class="sr-only">
+          {t.map.label}
+        </h2>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <p>{t.footer.labels}</p>
+        <p>
+          {t.footer.mapData} <a href="https://www.naturalearthdata.com/">Natural Earth</a>
+          . {t.footer.designs}
+        </p>
+        {visitor.role === "owner" ? (
+          <form method="post" action={`/${lang}/logout`}>
+            <button class="text-button">{t.footer.logOut}</button>
+          </form>
+        ) : (
+          <p>{t.footer.guest(visitor.name)}</p>
+        )}
+        <Language />
+      </div>
+    </footer>
+    <WineDialog visitor={visitor} />
+    {isOwner && <ShareDialog />}
+    <Toast />
+  </div>
+  <script is:inline type="application/json" id="cellar-data" set:html={data} />
+  <script>
+    import "../../components/Cellar/cellar";
+  </script>
+</Page>
+
+<style is:global>
+  [data-component="cellar"] {
+    & .intro {
+      padding-block: clamp(32px, 4.5vw, 64px) 0;
+
+      & > .lead {
+        color: var(--soft);
+        font-size: 17px;
+        margin-top: 14px;
+        max-width: 58ch;
+
+        &:empty {
+          display: none;
+        }
+      }
+
+      & > .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 26px;
+        margin-top: 22px;
+        align-items: center;
+
+        & > button {
+          background: none;
+          border: 0;
+          padding: 0;
+          min-height: 44px;
+          font-weight: 500;
+          color: var(--soft);
+          display: flex;
+          align-items: center;
+          gap: 8px;
+
+          &:hover {
+            color: var(--ink);
+          }
+
+          & > .count {
+            opacity: 0.7;
+          }
+
+          &[aria-pressed="true"] {
+            color: var(--ink);
+
+            & > .name {
+              text-decoration: underline var(--lamp) 2px;
+              text-underline-offset: 7px;
+            }
+          }
+        }
+
+        & > .found {
+          color: var(--soft);
+          font-size: 15px;
+        }
+      }
+    }
+
+    & .no-match {
+      color: var(--soft);
+      font-size: 18px;
+      padding-block: 40px 80px;
+    }
+
+    & footer {
+      background: var(--deep);
+      color: var(--soft);
+      font-size: 15px;
+      padding-block: 36px;
+
+      & p {
+        max-width: 86ch;
+        margin-bottom: 8px;
+      }
+    }
+  }
+</style>

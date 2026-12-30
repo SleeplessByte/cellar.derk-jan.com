@@ -1,0 +1,156 @@
+---
+import { TEXTS } from "../../i18n";
+import { COMMENT_LENGTH } from "../../server/ratings";
+
+const STARS = [1, 2, 3, 4, 5];
+const t = TEXTS[Astro.locals.lang].ratings;
+---
+
+<section data-component="ratings" aria-labelledby="ratings-title">
+  <h3 id="ratings-title">{t.title}</h3>
+  <div class="list"></div>
+  <form>
+    <fieldset class="stars">
+      <legend class="sr-only">{t.legend}</legend>
+      {STARS.map((stars) => (
+        <>
+          <input type="radio" name="stars" id={`stars-${stars}`} value={stars} />
+          <label for={`stars-${stars}`}>
+            <span class="sr-only">{t.stars(stars)}</span>
+          </label>
+        </>
+      ))}
+      <button type="button" class="text-button no-stars">
+        {t.noStars}
+      </button>
+    </fieldset>
+    <label class="text-field">
+      {t.comment}
+      <textarea name="comment" maxlength={COMMENT_LENGTH}></textarea>
+    </label>
+    <p class="message" role="status"></p>
+    <button class="button --primary">{t.save}</button>
+  </form>
+  <template class="rating-template">
+    <article class="rating">
+      <span class="score">
+        <span class="symbols" aria-hidden="true"></span>
+        <span class="words sr-only"></span>
+      </span>
+      <b class="by"></b>
+      <p class="comment"></p>
+      <button class="text-button edit">{t.edit}</button>
+      <button class="text-button remove">{t.remove}</button>
+    </article>
+  </template>
+</section>
+
+<style is:global>
+  [data-component="ratings"] {
+    & form {
+      display: grid;
+      justify-items: start;
+      gap: 12px;
+      margin-top: 8px;
+
+      & > .text-field {
+        width: 100%;
+      }
+    }
+
+    & .stars {
+      border: 0;
+      margin: 0 0 0 -7px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+
+      & > input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+
+        &:focus-visible + label {
+          outline: 2px solid var(--lamp);
+          border-radius: 8px;
+        }
+
+        &:checked + label ~ label::before {
+          content: "☆";
+        }
+      }
+
+      & > label {
+        width: 44px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        font-size: 32px;
+        line-height: 1;
+        cursor: pointer;
+        color: var(--straw);
+
+        &::before {
+          content: "☆";
+        }
+      }
+
+      & > .no-stars {
+        margin-left: 12px;
+        visibility: hidden;
+      }
+
+      &:has(input:checked) {
+        & > label::before {
+          content: "★";
+        }
+
+        & > .no-stars {
+          visibility: visible;
+        }
+      }
+
+      @media (hover: hover) {
+        &:has(label:hover) > label::before {
+          content: "★";
+        }
+
+        & > label:hover ~ label::before {
+          content: "☆";
+        }
+      }
+    }
+
+    & .message:not(:empty) {
+      font-size: 15px;
+      color: var(--lamp);
+    }
+
+    & .rating {
+      padding: 14px 0 6px;
+      border-bottom: 1px solid var(--line);
+
+      & > .score {
+        color: var(--straw);
+        letter-spacing: 2px;
+        margin-right: 6px;
+      }
+
+      & > .by {
+        font-weight: 500;
+      }
+
+      & > .comment {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        margin-top: 4px;
+        color: var(--soft);
+      }
+
+      & > .text-button {
+        margin-right: 16px;
+      }
+    }
+  }
+</style>

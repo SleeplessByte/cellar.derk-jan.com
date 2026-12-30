@@ -1,0 +1,31 @@
+---
+import type { WineRecord } from "../Cellar/types";
+import { TEXTS } from "../../i18n";
+import Sheet from "./Sheet.astro";
+import type { MapData } from "./types";
+
+interface Props {
+  /** Translates the name of a place. */
+  translate: (text: string) => string;
+  map: MapData;
+  wines: WineRecord[];
+}
+
+const { map, wines, translate } = Astro.props;
+const { europe, ...overseas } = map.sheets;
+---
+
+<div class="scroller">
+  <Sheet name="europe" sheet={europe} regions={map.regions} {wines} {translate} />
+</div>
+<div class="wrap">
+  <h2>{TEXTS[Astro.locals.lang].map.furtherAway}</h2>
+  <div class="overseas">
+    {Object.entries(overseas).map(([name, sheet]) => (
+      <figure>
+        <Sheet name={name} sheet={sheet} regions={map.regions} {wines} {translate} />
+        <figcaption>{translate(sheet.title!)}</figcaption>
+      </figure>
+    ))}
+  </div>
+</div>

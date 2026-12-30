@@ -1,0 +1,47 @@
+---
+import { TEXTS } from "../../i18n";
+---
+
+<div data-component="toast" hidden>
+  <span class="message" role="status"></span>
+  <button class="action" hidden>
+    {TEXTS[Astro.locals.lang].undo}
+  </button>
+</div>
+
+<style is:global>
+  [data-component="toast"] {
+    position: fixed;
+    left: 50%;
+    bottom: max(24px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 9;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    min-height: 52px;
+    padding: 4px 22px;
+    border-radius: 26px;
+    background: var(--ink);
+    color: var(--on-ink);
+    box-shadow: 0 10px 40px #0009;
+    font-weight: 500;
+
+    & > .action {
+      border: 0;
+      background: none;
+      min-height: 44px;
+      padding: 0 12px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+
+      &:focus-visible {
+        outline-color: var(--on-ink);
+        outline-offset: -4px;
+      }
+    }
+  }
+</style>

@@ -1,0 +1,11 @@
+# A real Postgres for the tests. The local Netlify database cannot run two
+# transactions at the same moment, so it cannot show who gets the last bottle.
+name: cellar-derk-jan-com
+services:
+  test-database:
+    image: postgres:17
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs: /var/lib/postgresql/data

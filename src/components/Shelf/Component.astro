@@ -1,0 +1,125 @@
+---
+import { TEXTS } from "../../i18n";
+import type { CellarState, Wine } from "../Cellar/types";
+import { ARCHIVE_SHELF, DUE_SHELF } from "../Cellar/views";
+import Card from "./Card.astro";
+
+interface Props {
+  name: string;
+  /** The name in the language of the page. */
+  title: string;
+  wines: Wine[];
+  state: CellarState;
+}
+
+const { name, title, wines, state } = Astro.props;
+const { shelves } = TEXTS[Astro.locals.lang];
+const special: Record<string, string> = {
+  [DUE_SHELF]: shelves.due,
+  [ARCHIVE_SHELF]: shelves.archive,
+};
+const [, number, text] = title.match(/^(\d+)\.\s*(.*)$/) ?? ["", "", title];
+const id = `shelf-${number || name}`;
+---
+
+<section
+  data-component="shelf"
+  data-shelf={name}
+  class:list={{ "--due": name === DUE_SHELF, "--archive": name === ARCHIVE_SHELF }}
+  aria-labelledby={id}
+  hidden={name === ARCHIVE_SHELF || !wines.length}
+>
+  <div class="wrap">
+    {name in special ? (
+      <h2 id={id} class="sr-only">
+        {special[name]}
+      </h2>
+    ) : (
+      <h2 id={id} class="shelf-title">
+        {text}
+      </h2>
+    )}
+    {name === ARCHIVE_SHELF && (
+      <p class="empty" hidden>
+        {shelves.archiveEmpty}
+      </p>
+    )}
+    <div class="row" style={`--n: ${Math.min(9, Math.max(5, wines.length))}`}>
+      {wines.map((wine) => (
+        <Card wine={wine} state={state} />
+      ))}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  [data-component="shelf"] {
+    --glow: var(--wall);
+
+    position: relative;
+    overflow-x: clip;
+    padding-block: clamp(28px, 3.4vw, 52px);
+    background:
+      radial-gradient(64% 54% at 50% 45%, var(--glow), transparent 80%), var(--room);
+
+    &:not(.--due) {
+      border-top: 1px solid #0005;
+    }
+
+    &.--due {
+      --glow: #a23645;
+      --stage-height: clamp(380px, min(36vw, 56vh), 600px);
+
+      padding-top: 0;
+    }
+
+    &.--archive {
+      min-height: 70vh;
+    }
+
+    & .shelf-title {
+      font-size: clamp(26px, 2.7vw, 38px);
+      margin-bottom: 8px;
+    }
+
+    & .empty {
+      color: var(--soft);
+      font-size: 18px;
+      padding-block: 40px 80px;
+    }
+
+    & .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      row-gap: 36px;
+
+      @media (min-width: 1000px) {
+        grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 820px) {
+      --stage-height: 340px;
+
+      &.--due {
+        --stage-height: 430px;
+      }
+
+      & .row {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        margin-inline: calc(var(--gutter) * -1);
+        padding-inline: var(--gutter);
+        scroll-padding-inline: var(--gutter);
+      }
+
+      &.--archive .row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 0;
+        padding: 0;
+      }
+    }
+  }
+</style>

@@ -1,0 +1,240 @@
+/* Dark in every colour scheme: a cellar is dark, and the labels should shine. */
+:root {
+  color-scheme: dark;
+  --room: #24080f;
+  --wall: #8c2c3a;
+  --deep: #17050a;
+  --bar: #1d060cf2;
+  --ink: #fdf1ea;
+  --on-ink: #2b0a12;
+  --soft: #e3c3bb;
+  --line: #ffffff2b;
+  --field-line: #ffffff80;
+  --field: #ffffff12;
+  --hover: #ffffff17;
+  --lamp: #ffc2ad;
+  --straw: #f4dc8c;
+  --live: #8fdc9a;
+  --red: #a30f2d;
+  --white: #f6e694;
+  --rose: #ff8fa3;
+  --tawny: #c26a24;
+  --shade: #5b1f2b;
+  --shade-deep: #431520;
+  --board-top: #5d2027;
+  --board: #8a3d3f;
+  --board-edge: #c07a6e;
+  --board-front: #5a1d23;
+  --board-under: #2c0a10;
+  --gutter: max(4vw, 16px);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: var(--room);
+  scroll-padding-top: 80px;
+}
+
+body {
+  margin: 0;
+  background: var(--room);
+  color: var(--ink);
+  font:
+    16px/1.5 var(--font-text),
+    sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-title), serif;
+  font-weight: 400;
+  line-height: 1.08;
+  margin: 0;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(36px, 5vw, 68px);
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--lamp);
+  outline-offset: 3px;
+}
+
+.wrap {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid var(--field-line);
+  border-radius: 23px;
+  background: none;
+  font-weight: 600;
+
+  &:hover {
+    background: var(--hover);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  &.--primary {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--on-ink);
+
+    &:hover {
+      background: #fff;
+    }
+  }
+}
+
+.text-button {
+  border: 0;
+  background: none;
+  padding: 0;
+  min-height: 40px;
+  font-size: 14px;
+  color: var(--soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: var(--ink);
+  }
+}
+
+.icon-button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+
+  &:hover {
+    background: var(--hover);
+  }
+}
+
+.text-field {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  color: var(--soft);
+
+  & > input,
+  & > textarea,
+  & > select {
+    width: 100%;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--field);
+    border: 1px solid var(--field-line);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+
+  & > textarea {
+    min-height: 76px;
+    resize: vertical;
+  }
+
+  & > select > option {
+    background: var(--deep);
+  }
+}
+
+.wine-dot {
+  flex: none;
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 80%, transparent);
+
+  &.--red {
+    background: var(--red);
+  }
+
+  &.--white {
+    background: var(--white);
+  }
+
+  &.--rosé {
+    background: var(--rose);
+  }
+
+  &.--tawny {
+    background: var(--tawny);
+  }
+}
+
+dialog {
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  background: var(--deep);
+  max-width: none;
+  max-height: none;
+  border-radius: 18px;
+  box-shadow: 0 30px 90px #000a;
+
+  &::backdrop {
+    background: #0c0205d9;
+  }
+}

@@ -1,0 +1,17 @@
+---
+import type { WineRecord } from "../Cellar/types";
+
+interface Props {
+  wine?: WineRecord;
+}
+
+const { wine } = Astro.props;
+---
+
+<span
+  class:list={[
+    "bottle-placeholder",
+    wine && `--${wine.look.shape}`,
+    { "--half": wine && wine.size < 700 },
+  ]}
+></span>
