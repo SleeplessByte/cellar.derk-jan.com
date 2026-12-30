@@ -21,6 +21,9 @@ const caption = captionOf(state, wine, Astro.locals.lang);
   <span class="stage">
     <Placeholder wine={wine} />
     <canvas aria-hidden="true"></canvas>
+    <b class="times" aria-hidden="true">
+      {caption.times}
+    </b>
   </span>
   <span class="caption">
     <span class="name">{fullName(wine)}</span>
@@ -32,6 +35,7 @@ const caption = captionOf(state, wine, Astro.locals.lang);
     <span class:list={["status", { "--urgent": caption.isUrgent }]}>
       {caption.status}
     </span>
+    <span class="bottles sr-only">{caption.bottles}</span>
     <span class="stars" aria-hidden="true">
       {caption.stars}
     </span>
@@ -79,6 +83,16 @@ const caption = captionOf(state, wine, Astro.locals.lang);
         touch-action: pan-y;
         user-select: none;
         -webkit-user-select: none;
+      }
+
+      /* At the foot of the bottle, whose size follows the height of the stage. */
+      & > .times {
+        position: absolute;
+        z-index: 2;
+        left: calc(50% + var(--stage-height, 400px) * 0.05);
+        bottom: 7%;
+        font-size: 17px;
+        pointer-events: none;
       }
 
       /* The board runs from wall to wall, whatever stands on it. A wider element

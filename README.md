@@ -36,6 +36,6 @@ All files are in the private folder.
 3. Add its photos at http://localhost:4322/dev/photos. The new wine is not in the list yet, so rename the photos in `photos/inbox/` to `photos/<ID>f.jpg` (front) and `photos/<ID>b.jpg` (back). The back may come later.
 4. Describe where the labels are in `labels.json`, and run `pnpm data:labels <ID>f <ID>b`. The top of [`build_labels.py`](tools/build_labels.py) explains the fields.
 5. Run `pnpm data:push`. It lists the texts that have no Dutch translation yet: add them to `nl.json`, with the English text on the left and the Dutch one on the right.
-6. Run `pnpm data:push` again, look at the result, and run `pnpm data:push --production`.
+6. Run `pnpm data:push` again, look at the result, and run `pnpm data:push --production`. It uses the connection string of the live database from `DATABASE_URL` in `.env`, or asks for it. Only a team owner can copy that string in Netlify, under Data & Storage > Database.
 
 A new wine starts with the number in the `Bottles` column. After that, the column has no effect: change the number with − and + in its window on the site. Pushing never changes the number of bottles or the ratings.

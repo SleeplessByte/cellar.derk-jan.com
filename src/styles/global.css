@@ -199,6 +199,19 @@ button {
   }
 }
 
+.times {
+  padding: 0.28em 0.45em;
+  border-radius: 1em;
+  background: var(--red);
+  color: #fff;
+  font-weight: 600;
+  line-height: 1;
+
+  &:empty {
+    display: none;
+  }
+}
+
 .wine-dot {
   flex: none;
   display: inline-block;

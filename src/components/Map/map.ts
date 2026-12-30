@@ -3,6 +3,7 @@ import { drawBottle } from "../Bottle/draw";
 import { loadFront } from "../Bottle/labels";
 import { keepDrawn } from "../Bottle/redraw";
 import { $, $$ } from "../Cellar/dom";
+import { timesText } from "../Cellar/text";
 import type { CellarState, Wine } from "../Cellar/types";
 import { bottlesLeft } from "../Cellar/views";
 
@@ -66,11 +67,8 @@ export function updateMap(
   state: CellarState,
 ) {
   for (const [wine, button] of buttons) {
-    const count = bottlesLeft(state, wine);
     button.hidden = !shown.includes(wine);
-    const badge = $(".count", button);
-    badge.hidden = count < 2;
-    badge.textContent = `×${count}`;
+    $(".times", button).textContent = timesText(bottlesLeft(state, wine));
   }
   for (const marker of $$(".marker")) {
     marker.hidden = !marker.querySelector(".map-bottle:not([hidden])");

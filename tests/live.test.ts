@@ -79,7 +79,7 @@ test("a hidden page pauses, and asks again when it is back", async () => {
     "INSERT INTO bottle_changes (wine_id, change) VALUES (2, 1)",
   );
   await setHidden(page, false);
-  await reads(page, "[data-wine='2'] .status", "4 bottles");
+  await reads(page, "[data-wine='2'] .times", "×4");
   await reads(page, "[data-status] .word", "Live");
 });
 

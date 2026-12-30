@@ -126,7 +126,13 @@ function setUpCard(element: HTMLElement) {
 
 function renderCard(wine: Wine) {
   const { element } = cards.get(wine)!;
-  const { status, isUrgent, stars, average } = captionOf(state, wine, lang);
+  const { status, isUrgent, times, bottles, stars, average } = captionOf(
+    state,
+    wine,
+    lang,
+  );
+  $(".times", element).textContent = times;
+  $(".bottles", element).textContent = bottles;
   $(".status", element).textContent = status;
   $(".status", element).classList.toggle("--urgent", isUrgent);
   $(".stars", element).textContent = stars;

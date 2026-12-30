@@ -296,17 +296,11 @@
       pointer-events: none;
     }
 
-    & > .count {
+    & > .times {
       position: absolute;
       right: -0.1em;
       bottom: 0.3em;
-      background: var(--red);
-      color: #fff;
       font-size: 1.2em;
-      font-weight: 600;
-      line-height: 1;
-      padding: 0.28em 0.45em;
-      border-radius: 1em;
     }
   }
 

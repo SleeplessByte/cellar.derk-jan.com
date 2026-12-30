@@ -54,7 +54,11 @@ describe("looking around", () => {
     );
     assert.equal(await due.count(), 2);
     assert.match(await due.first().innerText(), /First Red.*Drink soon/s);
-    assert.match(await card(page, "Second White").innerText(), /3 bottles/);
+    const white = card(page, "Second White");
+    assert.equal(await white.locator(".times").innerText(), "×3");
+    assert.match(await white.innerText(), /3 bottles/);
+    const single = card(page, "First Red").locator(".times");
+    assert.ok(!(await single.isVisible()));
     assert.equal(
       await page.locator("[data-view='cellar'] .count").innerText(),
       "7",

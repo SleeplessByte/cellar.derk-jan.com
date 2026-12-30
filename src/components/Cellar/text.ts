@@ -10,6 +10,9 @@ export const plain = (text: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
+/** The text of the badge on a bottle; one bottle needs no badge. */
+export const timesText = (count: number) => (count > 1 ? `×${count}` : "");
+
 export const starText = (count: number) =>
   "★".repeat(count) + "☆".repeat(5 - count);
 

@@ -1,5 +1,5 @@
 import { type Lang, TEXTS } from "../../i18n";
-import { formatDay, plain, starText } from "./text";
+import { formatDay, plain, starText, timesText } from "./text";
 import type { CellarState, Wine } from "./types";
 
 export const VIEWS = ["cellar", "archive", "map"] as const;
@@ -115,25 +115,23 @@ export const countOf = (
   ).length;
 
 /**
- * Write the lines below a bottle.
+ * Write what the page says about a bottle.
  *
  * @param state the bottles and ratings
  * @param wine the wine
  * @param lang the language
- * @returns the status, whether it is urgent, and the average rating
+ * @returns the status, whether it is urgent, the number of bottles for the eye and
+ *   in words, and the average rating
  */
 export function captionOf(state: CellarState, wine: Wine, lang: Lang) {
   const t = TEXTS[lang];
   const count = bottlesLeft(state, wine);
-  const notes: string[] = [];
+  let status = "";
   if (!count) {
     const finished = finishedAt(state, wine);
-    notes.push(finished ? t.finishedOn(formatDay(finished, lang)) : t.finished);
+    status = finished ? t.finishedOn(formatDay(finished, lang)) : t.finished;
   } else if (wine.isDue) {
-    notes.push(wine.condition);
-  }
-  if (count > 1) {
-    notes.push(t.bottles(count));
+    status = wine.condition;
   }
 
   const stars = state.ratings.flatMap((rating) =>
@@ -141,7 +139,9 @@ export function captionOf(state: CellarState, wine: Wine, lang: Lang) {
   );
   const average = stars.reduce((sum, value) => sum + value, 0) / stars.length;
   return {
-    status: notes.join(", "),
+    status,
+    times: timesText(count),
+    bottles: count > 1 ? t.bottles(count) : "",
     isUrgent: count > 0 && wine.isDue,
     stars: stars.length ? starText(Math.round(average)) : "",
     average: stars.length

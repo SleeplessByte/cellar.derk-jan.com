@@ -1,7 +1,8 @@
 // Sends the collection to the local database, or with --production to Netlify.
-import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { createInterface } from "node:readline/promises";
+import { Writable } from "node:stream";
 import { parseArgs } from "node:util";
 import { applyMigrations, NetlifyDB } from "@netlify/database-dev";
 import pg from "pg";
@@ -20,21 +21,41 @@ async function connect(connectionString: string) {
 }
 
 /**
- * Ask the Netlify CLI for the production database.
+ * Ask for the connection string of the production database.
  *
- * It uses its own login, so that the password is never stored on disk.
+ * The text stays invisible, because it has a password in it.
+ *
+ * @returns what was pasted
+ */
+async function askConnectionString() {
+  console.log(
+    "In Netlify, open Data & Storage > Database and copy the read-write connection string of the production branch.\nPaste it here and press Enter. It stays invisible, and is not saved. To skip this question, set DATABASE_URL in .env:",
+  );
+  const output = new Writable({ write: (_chunk, _encoding, done) => done() });
+  const prompt = createInterface({
+    input: process.stdin,
+    output,
+    terminal: true,
+  });
+  const answer = await prompt.question("");
+  prompt.close();
+  return answer.trim();
+}
+
+/**
+ * Get the address of the production database.
+ *
+ * It comes from the owner, because the Netlify CLI only gives a read-only one.
  *
  * @returns the connection string
  */
-function productionConnectionString() {
-  const output = execSync(
-    "pnpm --silent --package=netlify-cli dlx netlify database status --branch production --show-credentials --json",
-    { encoding: "utf8", stdio: ["inherit", "pipe", "inherit"] },
+async function productionAddress() {
+  const address = new URL(
+    process.env.DATABASE_URL || (await askConnectionString()),
   );
-  const status = JSON.parse(output.slice(output.indexOf("{"))) as {
-    database: { connectionString: string };
-  };
-  return status.database.connectionString;
+  // Netlify writes "require", which pg 9 will check less strictly.
+  address.searchParams.set("sslmode", "verify-full");
+  return address.href;
 }
 
 /**
@@ -172,7 +193,7 @@ let local: NetlifyDB | undefined;
 let client: pg.Client | undefined;
 try {
   if (values.production) {
-    client = await connect(productionConnectionString());
+    client = await connect(await productionAddress());
   } else {
     client = await connectToDevServer();
     if (!client) {
@@ -187,7 +208,10 @@ try {
     `Sent to the ${values.production ? "production" : "local"} database.`,
   );
 } catch (error) {
-  console.error(error instanceof Error ? error.message : error);
+  // Not the whole error: for a wrong address, it holds the password. A failed
+  // connection can have only a code.
+  const { message, code } = error as NodeJS.ErrnoException;
+  console.error(message || code);
   process.exitCode = 1;
 } finally {
   await client?.end();
