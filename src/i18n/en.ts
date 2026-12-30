@@ -31,7 +31,7 @@ export const en = {
   styles: { Sparkling: "sparkling", Sweet: "sweet" },
   and: "and",
   bottles: (count: number) => `${count} ${plural(count, "bottle")}`,
-  finished: "Finished",
+  notInCellar: "Not in the cellar",
   finishedOn: (day: string) => `Finished ${day}`,
   outOfFive: (stars: number | string) => `${stars} out of 5 stars`,
   header: {
@@ -75,7 +75,7 @@ export const en = {
   },
   shelves: {
     due: "Open first",
-    archive: "Finished wines",
+    archive: "Wines without bottles",
     archiveEmpty:
       "When the last bottle of a wine is empty, the wine moves here together with its ratings.",
   },

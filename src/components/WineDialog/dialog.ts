@@ -7,7 +7,7 @@ import { $, $$, copyTemplate, makeClosable } from "../Cellar/dom";
 import type { connect } from "../Cellar/store";
 import { formatDay } from "../Cellar/text";
 import type { CellarState, Wine } from "../Cellar/types";
-import { bottlesLeft } from "../Cellar/views";
+import { bottlesLeft, isFinished } from "../Cellar/views";
 import { setUpRatings } from "../Ratings/ratings";
 import { toast } from "../Toast/toast";
 
@@ -187,7 +187,9 @@ export function setUpWineDialog({
     }
     const wine = openWine;
     const count = bottlesLeft(getState(), wine);
-    $(".count", dialog).textContent = count ? t.left(count) : t.noneLeft;
+    $(".count", dialog).textContent = isFinished(getState(), wine)
+      ? t.noneLeft
+      : t.left(count);
     $<HTMLButtonElement>(".empty-bottle", dialog).disabled = !count;
     if (removeButton) {
       removeButton.disabled = !count;

@@ -20,9 +20,31 @@ const FINISHED_STAYS = 86_400_000;
 export const bottlesLeft = ({ bottles }: CellarState, { id }: Wine) =>
   bottles[id]?.count ?? 0;
 
-/** The moment that the last bottle went, or 0 when nobody took one off. */
+/** The moment that somebody last emptied a bottle, or 0 when nobody did. */
 const finishedAt = ({ bottles }: CellarState, { id }: Wine) =>
   bottles[id]?.emptied[0]?.at ?? 0;
+
+/**
+ * Tell whether a wine belongs in the archive.
+ *
+ * @param state the bottles
+ * @param wine the wine
+ * @returns whether its bottles are empty
+ */
+export const isFinished = (state: CellarState, wine: Wine) =>
+  !bottlesLeft(state, wine) && finishedAt(state, wine) > 0;
+
+/**
+ * Tell whether the owner took all bottles of a wine away.
+ *
+ * Nobody emptied one, so the wine belongs in no view.
+ *
+ * @param state the bottles
+ * @param wine the wine
+ * @returns whether it has no bottles, also no empty ones
+ */
+export const isTakenAway = (state: CellarState, wine: Wine) =>
+  !bottlesLeft(state, wine) && !finishedAt(state, wine);
 
 export const totalBottles = (state: CellarState, wines: Wine[]) =>
   wines.reduce((sum, wine) => sum + bottlesLeft(state, wine), 0);
@@ -51,7 +73,7 @@ const isOnShelf = (state: CellarState, wine: Wine) =>
 export function winesOf(view: View, wines: Wine[], state: CellarState) {
   if (view === "archive") {
     return wines
-      .filter((wine) => !bottlesLeft(state, wine))
+      .filter((wine) => isFinished(state, wine))
       .sort((a, b) => finishedAt(state, b) - finishedAt(state, a));
   }
   if (view === "map") {
@@ -127,9 +149,10 @@ export function captionOf(state: CellarState, wine: Wine, lang: Lang) {
   const t = TEXTS[lang];
   const count = bottlesLeft(state, wine);
   let status = "";
-  if (!count) {
-    const finished = finishedAt(state, wine);
-    status = finished ? t.finishedOn(formatDay(finished, lang)) : t.finished;
+  if (isFinished(state, wine)) {
+    status = t.finishedOn(formatDay(finishedAt(state, wine), lang));
+  } else if (!count) {
+    status = t.notInCellar;
   } else if (wine.isDue) {
     status = wine.condition;
   }

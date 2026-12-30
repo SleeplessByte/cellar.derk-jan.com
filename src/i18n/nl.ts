@@ -31,7 +31,7 @@ export const nl: Texts = {
   styles: { Sparkling: "mousserend", Sweet: "zoet" },
   and: "en",
   bottles: (count) => `${count} ${bottles(count)}`,
-  finished: "Op",
+  notInCellar: "Niet in de kelder",
   finishedOn: (day) => `Op sinds ${day}`,
   outOfFive: (count) => `${count} van de 5 sterren`,
   header: {
@@ -79,7 +79,7 @@ export const nl: Texts = {
   },
   shelves: {
     due: "Eerst openen",
-    archive: "Wijnen die op zijn",
+    archive: "Wijnen zonder flessen",
     archiveEmpty:
       "Als de laatste fles van een wijn leeg is, komt de wijn hier te staan, met de beoordelingen.",
   },

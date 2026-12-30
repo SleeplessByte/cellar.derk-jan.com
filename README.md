@@ -39,3 +39,5 @@ All files are in the private folder.
 6. Run `pnpm data:push` again, look at the result, and run `pnpm data:push --production`. It uses the connection string of the live database from `DATABASE_URL` in `.env`, or asks for it. Only a team owner can copy that string in Netlify, under Data & Storage > Database.
 
 A new wine starts with the number in the `Bottles` column. After that, the column has no effect: change the number with − and + in its window on the site. Pushing never changes the number of bottles or the ratings.
+
+Use − only to correct the number. For a bottle that you drank, use “This bottle is empty”, so that the wine goes to the archive after its last bottle. A wine whose bottles were all taken away with − is not shown any more, but the owner still finds it with the search in the cellar.

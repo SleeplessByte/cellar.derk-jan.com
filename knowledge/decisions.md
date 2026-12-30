@@ -7,6 +7,7 @@
 - The number of bottles is the sum of a list of changes (+1 and −1), not a stored number. That way, people who click at the same moment do not overwrite each other, and the page can show who emptied a bottle.
 - The `Bottles` column of the spreadsheet counts only when a wine is new in a database. The local and the production database each start from it, and then keep their own count.
 - When the owner takes a bottle away with the minus button, an addition is deleted instead of a −1 added. It corrects a mistake, so nobody emptied that bottle.
+- The archive is for wines that people drank, so a wine whose bottles were all taken away is not in it. Only the owner can find that wine, with the search in the cellar, to add a bottle again.
 - The dates come from the spreadsheet, and the days left are counted in Dutch time, because the server runs in UTC.
 
 ## Access

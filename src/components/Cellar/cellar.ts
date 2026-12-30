@@ -16,6 +16,7 @@ import {
   captionOf,
   countOf,
   headingOf,
+  isTakenAway,
   matches,
   shelfOf,
   totalBottles,
@@ -33,6 +34,7 @@ const data = JSON.parse($("#cellar-data").textContent) as {
   state: CellarState;
 };
 const { wines } = data;
+const isOwner = "owner" in $("[data-component='cellar']").dataset;
 let { state } = data;
 let view: View = "cellar";
 let type: Type = "All";
@@ -45,10 +47,23 @@ let steps: Wine[] = [];
 let drawing: Promise<unknown> = Promise.resolve();
 let slides: Animation[] = [];
 
-const shownWines = () =>
-  winesOf(view, wines, state).filter((wine) =>
-    matches(wine, type, search.value),
-  );
+const isSearching = () => search.value.trim() !== "";
+
+/**
+ * List the wines that the page shows now.
+ *
+ * In the cellar, the search of the owner also finds wines that were taken away,
+ * because there is no other way to add a bottle to them again.
+ *
+ * @returns the wines, in order
+ */
+function shownWines() {
+  const list = winesOf(view, wines, state);
+  if (isOwner && view === "cellar" && isSearching()) {
+    list.push(...wines.filter((wine) => isTakenAway(state, wine)));
+  }
+  return list.filter((wine) => matches(wine, type, search.value));
+}
 
 const send = connect(() => actions.readState(), {
   onState(next) {
@@ -149,7 +164,9 @@ function placeCards() {
     const { shelf: name } = shelf.dataset;
     const list = order.filter((wine) => shelfOf(view, state, wine) === name);
     const row = $(".row", shelf);
-    const columns = Math.min(9, Math.max(5, list.length));
+    // Not the wines that were taken away: they wait here, but only the search shows them.
+    const count = list.filter((wine) => all.includes(wine)).length;
+    const columns = Math.min(9, Math.max(5, count));
     row.style.setProperty("--n", String(columns));
     for (const [index, wine] of list.entries()) {
       const { element } = cards.get(wine)!;
@@ -225,7 +242,6 @@ function renderMap() {
 function render() {
   const all = winesOf(view, wines, state);
   const shown = shownWines();
-  const isSearching = search.value.trim() !== "";
 
   // Behind the dialog, nobody would see a bottle move.
   if (!dialog.isOpen()) {
@@ -233,7 +249,8 @@ function render() {
     placeCards();
   }
   $("[data-component='cellar-map']").hidden = view !== "map" || !shown.length;
-  $(".no-match").hidden = shown.length > 0 || (!isSearching && type === "All");
+  $(".no-match").hidden =
+    shown.length > 0 || (!isSearching() && type === "All");
   if (view === "map") {
     renderMap();
   }
@@ -256,7 +273,7 @@ function render() {
     button.ariaPressed = String(name === type);
     $(".count", button).textContent = String(countOf(view, name, all, state));
   }
-  $(".found").textContent = isSearching ? t.filters.found(shown.length) : "";
+  $(".found").textContent = isSearching() ? t.filters.found(shown.length) : "";
   dialog.render();
 }
 
@@ -268,7 +285,7 @@ function readHash() {
 }
 
 $$("[data-component='bottle-card']").forEach(setUpCard);
-if ("owner" in $("[data-component='cellar']").dataset) {
+if (isOwner) {
   setUpShareDialog();
 }
 

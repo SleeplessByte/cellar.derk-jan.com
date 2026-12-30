@@ -247,6 +247,46 @@ describe("changing something", () => {
     await reads(page, "output.count", "4 bottles in the cellar");
   });
 
+  test("a wine whose only bottle is taken away is not in the archive", async () => {
+    const page = await visit(await setup.cellar.addOwner());
+    const red = card(page, "First Red");
+    await red.click();
+    await button(page, /^Take a bottle away/).click();
+    await reads(page, "output.count", "0 bottles in the cellar");
+    await page.keyboard.press("Escape");
+    await red.waitFor({ state: "hidden" });
+    await page.locator("[data-view='archive']").click();
+    await page.getByRole("heading", { name: "Nothing finished yet" }).waitFor();
+    assert.ok(!(await red.isVisible()));
+    await reads(page, "[data-view='archive'] .count", "0");
+
+    await button(page, "Undo").click();
+    await page.locator("[data-view='cellar']").click();
+    await red.waitFor();
+  });
+
+  test("only the owner finds a wine that was taken away, and adds it again", async () => {
+    await setup.cellar.query("DELETE FROM bottle_changes WHERE wine_id = 1");
+    await setup.cellar.addShare();
+    const guest = await visit(await setup.cellar.addGuest("Ann"));
+    await guest.getByRole("searchbox").fill("first red");
+    await reads(guest, ".found", "0 found");
+    assert.ok(!(await card(guest, "First Red").isVisible()));
+
+    const page = await visit(await setup.cellar.addOwner());
+    const red = card(page, "First Red");
+    assert.ok(!(await red.isVisible()));
+    await page.getByRole("searchbox").fill("first red");
+    await reads(page, ".found", "1 found");
+    assert.match(await red.innerText(), /Not in the cellar/);
+    await red.click();
+    await button(page, "Add a bottle").click();
+    await reads(page, "output.count", "1 bottle in the cellar");
+    await page.keyboard.press("Escape");
+    await page.locator("[data-shelf='due']").getByText("First Red").waitFor();
+    assert.match(await red.innerText(), /Drink soon/);
+  });
+
   test("a rating can be written, edited and removed", async () => {
     const page = await visit(await setup.cellar.addOwner());
     const ratings = page.locator("[data-component='ratings']");

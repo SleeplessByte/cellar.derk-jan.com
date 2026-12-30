@@ -12,7 +12,8 @@
 
 - Netlify applies the files in `netlify/database/migrations/` at every deploy. Never change a file that is applied; add a new one.
 - When the database goes to sleep, it closes its connections. The pool reports that as an `error` event, and without a listener the process stops.
-- The Netlify CLI and API only give a read-only user for the production database, so writing with it fails with `permission denied`. Only a team owner can copy the read-write connection string, from Data & Storage > Database in the dashboard. `pnpm data:push --production` reads it from `DATABASE_URL` in `.env`, or asks for it. Only that command uses `DATABASE_URL`: the site reads `NETLIFY_DB_URL`, so `pnpm dev` never reaches the live database. Do not choose to rotate the credentials there: that makes a new password.
+- The Netlify CLI and API only give a read-only user for the production database, so writing with it fails with `permission denied`. The [README](../README.md#add-a-wine) tells where to get the read-write connection string. Do not rotate the credentials there: that makes a new password.
+- Only `pnpm data:push --production` uses `DATABASE_URL` from `.env`. The site reads `NETLIFY_DB_URL`, so `pnpm dev` never reaches the live database.
 - Netlify makes a backup every day and keeps it for 14 days. The number of bottles and the ratings exist nowhere else.
 
 ## Caching
