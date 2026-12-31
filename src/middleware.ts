@@ -30,7 +30,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const [, first, page] = url.pathname.split("/");
   if (isRead && !isLang(first) && !WITHOUT_LANG.includes(first)) {
     const lang = chooseLang(request.headers.get("Accept-Language"));
-    const path = url.pathname === "/" ? "" : url.pathname;
+    const path =
+      url.pathname === "/" ? "" : url.pathname.replace(/^\/S\//, "/share/");
     return context.redirect(`/${lang}${path}${url.search}`);
   }
   locals.lang = isLang(first) ? first : "en";

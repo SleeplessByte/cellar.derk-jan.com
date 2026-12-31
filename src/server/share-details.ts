@@ -15,8 +15,10 @@ export async function shareDetails(
   if (!share) {
     return null;
   }
-  const link = `${publicOrigin(context)}/share/${share.token}`;
-  const svg = renderSVG(link, {
+  const link = `${publicOrigin(context)}/S/${share.token}`;
+  // A QR code stores capitals in fewer squares.
+  const svg = renderSVG(link.toUpperCase(), {
+    ecc: "M",
     border: 2,
     whiteColor: "#fdf1ea",
     blackColor: "#17050a",

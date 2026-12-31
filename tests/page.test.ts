@@ -319,13 +319,18 @@ describe("changing something", () => {
     await button(page, "Create a link for 24 hours").click();
     const link = page.locator("[data-component='share-dialog'] .link");
     await link.waitFor();
-    assert.match(await link.inputValue(), /^https:\/\/\S+\/share\/[\w-]{32}$/);
-    const isLoaded = await page
-      .getByAltText("QR code of the share link")
-      .evaluate((image: HTMLImageElement) =>
-        image.decode().then(() => image.naturalWidth > 0),
-      );
+    assert.match(
+      await link.inputValue(),
+      /^https:\/\/cellar\.derk-jan\.com\/S\/[0-9A-HJKMNP-TV-Z]{20}$/,
+    );
+    const code = page.getByAltText("QR code of the share link");
+    const isLoaded = await code.evaluate((image: HTMLImageElement) =>
+      image.decode().then(() => image.naturalWidth > 0),
+    );
     assert.ok(isLoaded);
+    // 29 squares and a border of 2, of 10 units each. Small letters need more.
+    const svg = decodeURIComponent((await code.getAttribute("src"))!);
+    assert.match(svg, /viewBox="0 0 330 330"/);
     await button(page, "End access now").click();
     await button(page, "Sure? End access for everyone").click();
     await page.getByText("have no access any more").waitFor();

@@ -13,6 +13,7 @@
 ## Access
 
 - One share link serves a whole group, and a new link ends the old one. A guest has access only while the link of that guest is active.
+- The share link is short and its token has only capitals and digits, because a QR code stores those in fewer squares and is then easier to scan. That is also why the address has a capital `S`, and why the QR code has the whole link in capitals. `/S/<token>` leads to the share page, `/share/<token>`.
 - The share token is stored as it is, because the owner can show the QR code again. All other tokens are stored as a hash.
 - Label images have no login check. Their address is a hash that nobody can guess, and the CDN serves them, so that guests do not each cost a database query per label. Someone who saved an address can still open that image after the access ends.
 - `SameSite` cookies also come along from other derk-jan.com subdomains, so the middleware compares the `Origin` header of every change.

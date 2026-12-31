@@ -1,5 +1,5 @@
 import { sql, transaction } from "./database";
-import { createToken, hashToken } from "./tokens";
+import { createShareToken, createToken, hashToken } from "./tokens";
 
 const SHARE_HOURS = 24;
 const GUESTS_PER_SHARE = 250;
@@ -26,7 +26,7 @@ export async function startShare() {
   await endShare();
   await sql`
     INSERT INTO shares (token, expires_at)
-    VALUES (${createToken()}, now() + make_interval(hours => ${SHARE_HOURS}))`;
+    VALUES (${createShareToken()}, now() + make_interval(hours => ${SHARE_HOURS}))`;
 }
 
 export async function isShareActive(token: string) {

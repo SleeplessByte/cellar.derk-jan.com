@@ -157,7 +157,9 @@ describe("the language", () => {
   test("keeps the rest of the address", async () => {
     assert.equal(await goesTo("/login?ended", "nl"), "/nl/login?ended");
     const share = await cellar.addShare();
-    assert.equal(await goesTo(`/share/${share}`, "nl"), `/nl/share/${share}`);
+    for (const path of [`/share/${share}`, `/S/${share}`]) {
+      assert.equal(await goesTo(path, "nl"), `/nl/share/${share}`);
+    }
     assert.match((await goesTo("//example.com", "nl"))!, /^\/nl/);
   });
 
